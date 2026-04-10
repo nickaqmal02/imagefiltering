@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="header">
+    <!-- Add header content if needed -->
+</div>
+
+<div class="main">
+    <div class="welcoming">
+        <h1> <strong> WEIGHTED FILTERING OPERATION </strong>  </h1>
+    </div>
+
+  <div class="card">
+  <h5 class="card-header">Calculate The Pixels</h5>
+  <div class="card-body">
+    <h5 class="card-title">Both type of image</h5>
+    <p class="card-text">random or manually key in</p>
+    <a href="{% url 'weightedcalc' %}" class="btn btn-primary"> Try ! </a>
+  </div>
+
+  <div class="card">
+  <h5 class="card-header">Image Filterization Simulation </h5>
+  <div class="card-body">
+    <h5 class="card-title">Simulate how filtered image look like</h5>
+    <p class="card-text">With supporting text below as a natural lead-in to additional content.</p>
+    <a href="{% url 'gaussian_filter_web' %}" class="btn btn-primary"> Try !</a>
+  </div>
+
+</div>
+    
+
+  
+</div>
+
+</div>
+</div>
+
+<div class="footer">
+    <!-- Add footer content if needed -->
+</div>
+{% endblock %}

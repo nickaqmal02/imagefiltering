@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="header">
+    <!-- Add header content if needed -->
+</div>
+
+<div class="main">
+    <div class="welcoming">
+        <h1> Select Filtering <br> Type </h1>
+        
+    </div>
+
+
+<div class="card w-75 mb-3">
+    <div class="card-body">
+    <h5 class="card-title"> AVERAGING </h5>
+    <p class="card-text"> also known as BOX filtering </p>
+    <a href="{% url 'averaging' %}" class="btn btn-primary">Button</a>
+    </div>
+</div>
+
+<div class="card w-75 bm-3">
+  <div class="card-body">
+    <h5 class="card-title"> WEIGHTED </h5>
+    <p class="card-text"> also known as GAUSSIAN filtering </p>
+    <a href="{% url 'weighted' %}" class="btn btn-primary">Button</a>
+  </div>
+</div>
+
+
+
+</div>
+
+<div class="footer">
+    <!-- Add footer content if needed -->
+</div>
+{% endblock %}

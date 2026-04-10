@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="header">
+    <!-- Add header content if needed -->
+</div>
+
+<div class="main">
+    <div class="welcoming">
+        <h1>Hey Welcome back,<br>Dude</h1>
+    </div>
+    <div class="button">
+        <a href="{% url 'lesson' %}" class="btn btn-primary btn-lg">
+        Lesson ?
+        </a>
+    
+        <a href="{% url 'simulator' %}" class="btn btn-secondary btn-lg">
+        Try simulator 
+        </a>
+    </div>
+</div>
+
+<div class="footer">
+    <!-- Add footer content if needed -->
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main">
+    <h1>UNIVERSAL AVERAGE FILTER CALCULATOR</h1>
+    
+    <form method="post" id="filterForm">
+        {% csrf_token %}
+        
+        <!-- Input Method Selection -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+            <h3>Select Input Method:</h3>
+            <label style="margin-right: 20px;">
+                <input type="radio" name="input_method" value="manual" checked onclick="toggleInputMethod()"> 
+                Manual Entry
+            </label>
+            <label>
+                <input type="radio" name="input_method" value="random" onclick="toggleInputMethod()"> 
+                Random Generation
+            </label>
+            
+            <!-- Image Type Selection (shown only for random) -->
+            <div id="imageTypeDiv" style="display: none; margin-top: 15px;">
+                <h4>Select Image Type:</h4>
+                <label style="margin-right: 20px;">
+                    <input type="radio" name="image_type" value="grayscale"> 
+                    Grayscale (0-255)
+                </label>
+                <label>
+                    <input type="radio" name="image_type" value="bgr"> 
+                    BGR Color (0-255 per channel)
+                </label>
+            </div>
+        </div>
+        
+        <!-- Kernel Size Input -->
+        <div style="margin-bottom: 20px;">
+            <label for="kernel_size">Kernel Size:</label>
+            <input type="number" 
+                   name="kernel_size" 
+                   id="kernel_size" 
+                   min="1" 
+                   max="5" 
+                   required
+                   style="width: 100px; padding: 5px;">
+            <button type="button" id="generateGrid" class="btn btn-info">Generate Grid</button>
+        </div>
+        
+        <!-- Dynamic Pixel Grid -->
+        <div id="pixelGrid" style="margin: 20px 0;"></div>
+        
+        <!-- Submit Button -->
+        <button type="submit" id="calculateBtn" style="display: none;" class="btn btn-success">Calculate Average</button>
+    </form>
+    
+    {% if result_data %}
+    <div class="results" style="margin-top: 30px; background: #f0f0f0; padding: 20px; border-radius: 10px;">
+        <h2>Results:</h2>
+        <p><strong>Input Method:</strong> {{ result_data.input_method|title }}</p>
+        {% if result_data.image_type != 'N/A' %}
+            <p><strong>Image Type:</strong> {{ result_data.image_type|upper }}</p>
+        {% endif %}
+        <p><strong>Kernel:</strong> {{ result_data.kernel_size }}×{{ result_data.kernel_size }}</p>
+        <p><strong>Number of pixels:</strong> {{ result_data.num_pixels }}</p>
+        
+        {% if result_data.pixel_values %}
+            <p><strong>Pixel Values:</strong> {{ result_data.pixel_values|slice:":10" }}{% if result_data.num_pixels > 10 %}...{% endif %}</p>
+        {% endif %}
+        
+        <p><strong>Sum of all pixels:</strong> {{ result_data.total }}</p>
+        <p><strong>Fraction:</strong> 1/{{ result_data.num_pixels }} = {{ result_data.fraction|floatformat:6 }}</p>
+        <p><strong>Calculation:</strong> {{ result_data.total }} × {{ result_data.fraction|floatformat:6 }}</p>
+        <h3 style="color: green;">▶ OUTPUT PIXEL: {{ result_data.result|floatformat:2 }}</h3>
+        
+        <div style="margin-top: 20px;">
+            <a href="{% url 'averagingcalc' %}" class="btn btn-primary">New Calculation</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    function toggleInputMethod() {
+        const randomRadio = document.querySelector('input[name="input_method"][value="random"]');
+        const imageTypeDiv = document.getElementById('imageTypeDiv');
+        const generateGridBtn = document.getElementById('generateGrid');
+        
+        if (randomRadio.checked) {
+            imageTypeDiv.style.display = 'block';
+            // For random generation, we don't need manual grid input
+            generateGridBtn.style.display = 'none';
+            document.getElementById('pixelGrid').innerHTML = '';
+            document.getElementById('calculateBtn').style.display = 'block';
+        } else {
+            imageTypeDiv.style.display = 'none';
+            generateGridBtn.style.display = 'inline-block';
+            document.getElementById('calculateBtn').style.display = 'none';
+        }
+    }
+    
+    document.getElementById('generateGrid').addEventListener('click', function() {
+        const size = parseInt(document.getElementById('kernel_size').value);
+        const gridContainer = document.getElementById('pixelGrid');
+        const inputMethod = document.querySelector('input[name="input_method"]:checked').value;
+        
+        if (inputMethod === 'manual') {
+            if (size > 0 && size <= 5) {
+                gridContainer.innerHTML = '<h3>Enter Pixel Values:</h3>';
+                const grid = document.createElement('div');
+                grid.style.display = 'grid';
+                grid.style.gridTemplateColumns = `repeat(${size}, 100px)`;
+                grid.style.gap = '10px';
+                grid.style.marginBottom = '20px';
+                
+                for (let i = 0; i < size * size; i++) {
+                    const row = Math.floor(i / size) + 1;
+                    const col = (i % size) + 1;
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.name = `pixel_${i}`;
+                    input.placeholder = `[${row}][${col}]`;
+                    input.required = true;
+                    input.style.padding = '8px';
+                    input.style.textAlign = 'center';
+                    
+                    // Set range based on image type (if random was selected before)
+                    const imageType = document.querySelector('input[name="image_type"]:checked');
+                    if (imageType) {
+                        if (imageType.value === 'grayscale') {
+                            input.min = 0;
+                            input.max = 255;
+                        } else if (imageType.value === 'bgr') {
+                            input.min = 0;
+                            input.max = 255;
+                        }
+                    }
+                    
+                    grid.appendChild(input);
+                }
+                
+                gridContainer.appendChild(grid);
+                document.getElementById('calculateBtn').style.display = 'block';
+            } else {
+                alert('Please enter a kernel size between 1 and 5');
+            }
+        }
+    });
+    
+    // Initialize on page load
+    toggleInputMethod();
+</script>
+{% endblock %}

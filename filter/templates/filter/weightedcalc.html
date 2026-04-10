@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="main">
+    <h1>GAUSSIAN FILTER CALCULATOR</h1>
+    <p>Weighted average filter using Gaussian kernel</p>
+    
+    <form method="post" id="gaussianForm">
+        {% csrf_token %}
+        
+        <!-- Input Method Selection -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+            <h3>Select Input Method:</h3>
+            <label style="margin-right: 20px;">
+                <input type="radio" name="input_method" value="manual" checked onclick="toggleInputMethod()"> 
+                Manual Entry
+            </label>
+            <label>
+                <input type="radio" name="input_method" value="random" onclick="toggleInputMethod()"> 
+                Random Generation
+            </label>
+            
+            <!-- Image Type Selection (shown only for random) -->
+            <div id="imageTypeDiv" style="display: none; margin-top: 15px;">
+                <h4>Select Image Type:</h4>
+                <label style="margin-right: 20px;">
+                    <input type="radio" name="image_type" value="grayscale"> 
+                    Grayscale (0-255)
+                </label>
+                <label>
+                    <input type="radio" name="image_type" value="bgr"> 
+                    BGR Color (0-255)
+                </label>
+            </div>
+        </div>
+        
+        <!-- Kernel Size Selection -->
+        <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+            <h3>Select Kernel Size:</h3>
+            <label style="margin-right: 20px;">
+                <input type="radio" name="kernel_choice" value="1" required> 
+                3×3 Kernel
+            </label>
+            <label style="margin-right: 20px;">
+                <input type="radio" name="kernel_choice" value="2" required> 
+                5×5 Kernel
+            </label>
+            <label>
+                <input type="radio" name="kernel_choice" value="3" required> 
+                7×7 Kernel
+            </label>
+        </div>
+        
+        <!-- Generate Grid Button (for manual entry) -->
+        <div id="generateGridDiv" style="margin-bottom: 20px;">
+            <button type="button" id="generateGrid" class="btn btn-info" onclick="createPixelGrid()">Generate Pixel Grid</button>
+        </div>
+        
+        <!-- Dynamic Pixel Grid -->
+        <div id="pixelGrid" style="margin: 20px 0;"></div>
+        
+        <!-- Submit Button -->
+        <button type="submit" id="calculateBtn" style="display: none;" class="btn btn-success">Calculate Weighted Average</button>
+    </form>
+    
+    {% if result_data %}
+    <div class="results" style="margin-top: 30px; background: #f0f0f0; padding: 20px; border-radius: 10px;">
+        <h2>Results:</h2>
+        <p><strong>Input Method:</strong> {{ result_data.input_method|title }}</p>
+        {% if result_data.image_type %}
+            <p><strong>Image Type:</strong> {{ result_data.image_type|upper }}</p>
+        {% endif %}
+        <p><strong>Kernel:</strong> {{ result_data.kernel_name }}</p>
+        <p><strong>Number of pixels:</strong> {{ result_data.num_pixels }}</p>
+        
+        <!-- Display Generated Pixel Values for Random -->
+        {% if result_data.input_method == 'random' %}
+        <div style="margin: 20px 0;">
+            <h3>Randomly Generated Pixel Values:</h3>
+            <div style="display: grid; grid-template-columns: repeat({{ result_data.size }}, 80px); gap: 10px;">
+                {% for value in result_data.pixel_values %}
+                <div style="background: white; padding: 10px; text-align: center; border: 1px solid #ddd;">
+                    {{ value }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Display Kernel Weights -->
+        <div style="margin: 20px 0;">
+            <h3>Gaussian Kernel (Normalized):</h3>
+            <div style="overflow-x: auto;">
+                <table style="border-collapse: collapse; display: inline-block;">
+                    {% for row in result_data.weights %}
+                    <tr>
+                        {% for weight in row %}
+                        <td style="border: 1px solid #ddd; padding: 8px; text-align: center; min-width: 70px; background: #e8f4f8;">
+                            {{ weight|floatformat:4 }}
+                         </td>
+                        {% endfor %}
+                     </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            <p><strong>Sum of weights:</strong> {{ result_data.weight_sum }}</p>
+        </div>
+        
+        <!-- Calculation Details -->
+        <div style="margin: 20px 0;">
+            <h3>Calculation Details:</h3>
+            <div style="max-height: 400px; overflow-y: auto;">
+                <table style="border-collapse: collapse; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="border: 1px solid #ddd; padding: 8px; background: #e0e0e0;">Pixel Position</th>
+                            <th style="border: 1px solid #ddd; padding: 8px; background: #e0e0e0;">Value</th>
+                            <th style="border: 1px solid #ddd; padding: 8px; background: #e0e0e0;">Weight</th>
+                            <th style="border: 1px solid #ddd; padding: 8px; background: #e0e0e0;">Product</th>
+                         </tr>
+                    </thead>
+                    <tbody>
+                        {% for calc in result_data.calculations %}
+                        <tr>
+                            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">
+                                P[{{ calc.row }}][{{ calc.col }}]
+                            </td>
+                            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">
+                                {{ calc.value }}
+                            </td>
+                            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">
+                                {{ calc.weight|floatformat:4 }}
+                            </td>
+                            <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">
+                                {{ calc.product|floatformat:2 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Final Result -->
+        <div style="margin-top: 20px; padding: 15px; background: #d4edda; border-radius: 5px;">
+            <h3 style="color: #155724;">▶ OUTPUT PIXEL: {{ result_data.result|floatformat:2 }}</h3>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <a href="{% url 'weightedcalc' %}" class="btn btn-primary">New Calculation</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    let currentSize = 0;
+    
+    function toggleInputMethod() {
+        const randomRadio = document.querySelector('input[name="input_method"][value="random"]');
+        const manualRadio = document.querySelector('input[name="input_method"][value="manual"]');
+        const imageTypeDiv = document.getElementById('imageTypeDiv');
+        const generateGridDiv = document.getElementById('generateGridDiv');
+        const pixelGrid = document.getElementById('pixelGrid');
+        const calculateBtn = document.getElementById('calculateBtn');
+        
+        if (randomRadio.checked) {
+            // Random mode: hide grid generation, show image type selection
+            imageTypeDiv.style.display = 'block';
+            generateGridDiv.style.display = 'none';
+            pixelGrid.innerHTML = '';
+            calculateBtn.style.display = 'block';
+        } else {
+            // Manual mode: show grid generation, hide image type
+            imageTypeDiv.style.display = 'none';
+            generateGridDiv.style.display = 'block';
+            pixelGrid.innerHTML = '';
+            calculateBtn.style.display = 'none';
+        }
+    }
+    
+    function createPixelGrid() {
+        // Get selected kernel size
+        const radioButtons = document.querySelectorAll('input[name="kernel_choice"]');
+        let size = 0;
+        
+        for (let radio of radioButtons) {
+            if (radio.checked) {
+                const choice = parseInt(radio.value);
+                if (choice === 1) size = 3;
+                else if (choice === 2) size = 5;
+                else if (choice === 3) size = 7;
+                break;
+            }
+        }
+        
+        if (size === 0) {
+            alert('Please select a kernel size first!');
+            return;
+        }
+        
+        const gridContainer = document.getElementById('pixelGrid');
+        const numPixels = size * size;
+        
+        gridContainer.innerHTML = '<h3>Enter Pixel Values:</h3>';
+        const grid = document.createElement('div');
+        grid.style.display = 'grid';
+        grid.style.gridTemplateColumns = `repeat(${size}, 100px)`;
+        grid.style.gap = '10px';
+        grid.style.marginBottom = '20px';
+        
+        for (let i = 0; i < numPixels; i++) {
+            const row = Math.floor(i / size) + 1;
+            const col = (i % size) + 1;
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.name = `pixel_${i}`;
+            input.placeholder = `P[${row}][${col}]`;
+            input.required = true;
+            input.style.padding = '8px';
+            input.style.textAlign = 'center';
+            input.min = 0;
+            input.max = 255;
+            grid.appendChild(input);
+        }
+        
+        gridContainer.appendChild(grid);
+        document.getElementById('calculateBtn').style.display = 'block';
+    }
+    
+    // Initialize on page load
+    toggleInputMethod();
+</script>
+
+<style>
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        margin: 5px;
+    }
+    .btn-info {
+        background-color: #17a2b8;
+        color: white;
+    }
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+    }
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn:hover {
+        opacity: 0.8;
+    }
+    input[type="number"] {
+        width: 100%;
+        box-sizing: border-box;
+    }
+</style>
+{% endblock %}
