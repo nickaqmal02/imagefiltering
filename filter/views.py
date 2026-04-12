@@ -233,6 +233,9 @@ from PIL import Image
 import io
 
 def generate_kernel_image(sigma):
+    import cv2 as cv
+    import numpy as np
+    
     size = 2 * int(3 * sigma) + 1
     if size < 3 :
         size = 3
