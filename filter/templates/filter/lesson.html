@@ -1,24 +1,781 @@
 {% extends "base.html" %}
 {% load static %}
 
+{% block title %}QUICK ACTION | Understanding Image Filtering{% endblock %}
+
 {% block content %}
-<div class="header">
-    <!-- Add header content if needed -->
+<div class="lesson-container">
+    <!-- Hero Section -->
+    <div class="lesson-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mx-auto text-center">
+                    <span class="lesson-badge">
+                        <i class="fas fa-graduation-cap me-2"></i> LESSON 1
+                    </span>
+                    <h1 class="lesson-title">
+                        Understanding <span class="gradient-text">Image Filtering</span>
+                    </h1>
+                    <p class="lesson-subtitle">
+                        Master the art of transforming images through mathematical operations — from pixel smoothing to edge detection.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container lesson-content">
+        <!-- What is Image Filtering Section -->
+        <div class="lesson-section fade-in">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="section-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <h2 class="section-title">What is Image Filtering?</h2>
+                    <p class="section-text">
+                        Image filtering is a fundamental technique in computer vision where we modify or enhance an image 
+                        by applying a mathematical operation to each pixel based on its neighboring pixels. Think of it as 
+                        applying a "magic window" (called a kernel or filter) that slides across your image, transforming 
+                        every pixel it touches.
+                    </p>
+                    <div class="info-box">
+                        <i class="fas fa-lightbulb"></i>
+                        <strong>Why it matters:</strong> From removing noise in your smartphone photos to helping 
+                        self-driving cars detect road edges — filtering is everywhere!
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="visual-card">
+                        <div class="kernel-visual">
+                            <div class="kernel-grid">
+                                <div class="kernel-title">3×3 Kernel</div>
+                                <div class="grid-3x3">
+                                    <div class="cell">1</div><div class="cell">1</div><div class="cell">1</div>
+                                    <div class="cell">1</div><div class="cell">1</div><div class="cell">1</div>
+                                    <div class="cell">1</div><div class="cell">1</div><div class="cell">1</div>
+                                </div>
+                                <div class="kernel-arrow">
+                                    <i class="fas fa-arrow-right"></i>
+                                    <span>÷ 9</span>
+                                    <i class="fas fa-arrow-right"></i>
+                                </div>
+                                <div class="kernel-result">Average Filter</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- How It Works Section -->
+        <div class="lesson-section fade-in">
+            <div class="section-icon">
+                <i class="fas fa-cogs"></i>
+            </div>
+            <h2 class="section-title text-center">How Does It Work?</h2>
+            <div class="row mt-4">
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <i class="fas fa-window-maximize step-icon"></i>
+                        <h4>Kernel Slides</h4>
+                        <p>A small matrix (usually 3×3 or 5×5) slides over every pixel in the image.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <i class="fas fa-calculator step-icon"></i>
+                        <h4>Calculate New Value</h4>
+                        <p>Multiply kernel values with corresponding pixel values and sum them up.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <i class="fas fa-sync-alt step-icon"></i>
+                        <h4>Replace Pixel</h4>
+                        <p>The center pixel gets replaced by this calculated value.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Types of Filters Section -->
+        <div class="lesson-section fade-in">
+            <div class="section-icon">
+                <i class="fas fa-filter"></i>
+            </div>
+            <h2 class="section-title text-center">Types of Image Filters</h2>
+            
+            <div class="row mt-4">
+                <!-- Average Filtering -->
+                <div class="col-lg-6 mb-4">
+                    <div class="filter-card">
+                        <div class="filter-header average-bg">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>Average (Mean) Filtering</h3>
+                        </div>
+                        <div class="filter-body">
+                            <p><strong>How it works:</strong> Replaces each pixel with the average of its neighbors.</p>
+                            <div class="kernel-demo">
+                                <div class="small-grid">
+                                    <div>⅑</div><div>⅑</div><div>⅑</div>
+                                    <div>⅑</div><div>⅑</div><div>⅑</div>
+                                    <div>⅑</div><div>⅑</div><div>⅑</div>
+                                </div>
+                            </div>
+                            <div class="filter-features">
+                                <span class="badge">✓ Removes random noise</span>
+                                <span class="badge">✓ Creates smooth transitions</span>
+                                <span class="badge warning">⚠ Blurs edges</span>
+                            </div>
+                            <div class="use-case">
+                                <i class="fas fa-microscope"></i>
+                                <strong>Best for:</strong> Reducing grain/noise in low-light photos
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gaussian Filtering -->
+                <div class="col-lg-6 mb-4">
+                    <div class="filter-card">
+                        <div class="filter-header gaussian-bg">
+                            <i class="fas fa-chart-simple"></i>
+                            <h3>Gaussian Filtering</h3>
+                        </div>
+                        <div class="filter-body">
+                            <p><strong>How it works:</strong> Weighted average where center pixels have more influence.</p>
+                            <div class="kernel-demo">
+                                <div class="small-grid gaussian-grid">
+                                    <div>1</div><div>2</div><div>1</div>
+                                    <div>2</div><div>4</div><div>2</div>
+                                    <div>1</div><div>2</div><div>1</div>
+                                </div>
+                                <div class="kernel-note">÷ 16</div>
+                            </div>
+                            <div class="filter-features">
+                                <span class="badge">✓ Natural-looking blur</span>
+                                <span class="badge">✓ Preserves gradients</span>
+                                <span class="badge">✓ Reduces high-frequency noise</span>
+                            </div>
+                            <div class="use-case">
+                                <i class="fas fa-camera"></i>
+                                <strong>Best for:</strong> Creating bokeh effects & pre-processing for edge detection
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bonus: Median Filtering (Coming Soon) -->
+                <div class="col-lg-6 mb-4 offset-lg-3">
+                    <div class="filter-card coming-soon-card">
+                        <div class="filter-header median-bg">
+                            <i class="fas fa-chart-bar"></i>
+                            <h3>Median Filtering <span class="coming-badge">Coming Soon</span></h3>
+                        </div>
+                        <div class="filter-body">
+                            <p><strong>How it works:</strong> Replaces pixel with median value of neighbors.</p>
+                            <div class="filter-features">
+                                <span class="badge">✓ Excellent for salt & pepper noise</span>
+                                <span class="badge">✓ Preserves edges better</span>
+                            </div>
+                            <div class="use-case">
+                                <i class="fas fa-diagnoses"></i>
+                                <strong>Best for:</strong> Medical imaging & removing impulse noise
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Example Section -->
+        <div class="lesson-section fade-in">
+            <div class="section-icon">
+                <i class="fas fa-hand-peace"></i>
+            </div>
+            <h2 class="section-title text-center">Try It Yourself!</h2>
+            <div class="interactive-box">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="example-pixel">
+                            <h4><i class="fas fa-th"></i> Sample Pixel Neighborhood</h4>
+                            <div class="pixel-grid" id="pixelGrid">
+                                <div class="pixel-cell">120</div><div class="pixel-cell">125</div><div class="pixel-cell">118</div>
+                                <div class="pixel-cell">122</div><div class="pixel-cell" id="centerPixel">130</div><div class="pixel-cell">127</div>
+                                <div class="pixel-cell">115</div><div class="pixel-cell">128</div><div class="pixel-cell">132</div>
+                            </div>
+                            <div class="text-center mt-2">
+                                <small class="text-muted">Center pixel: <strong id="centerValue">130</strong></small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="example-controls">
+                            <h4><i class="fas fa-calculator"></i> Calculate Filtered Value</h4>
+                            <div class="filter-selector">
+                                <button class="filter-btn active" data-filter="average">
+                                    <i class="fas fa-chart-line"></i> Average Filter
+                                </button>
+                                <button class="filter-btn" data-filter="gaussian">
+                                    <i class="fas fa-chart-simple"></i> Gaussian Filter
+                                </button>
+                            </div>
+                            <div class="result-box" id="resultBox">
+                                <div class="result-label">New Pixel Value:</div>
+                                <div class="result-value" id="resultValue">—</div>
+                            </div>
+                            <div class="explanation" id="explanation">
+                                Click a filter to see how the center pixel changes!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="lesson-navigation">
+            <a href="{% url 'welcome' %}" class="nav-btn back-btn">
+                <i class="fas fa-arrow-left"></i> Back to Main
+            </a>
+            <div class="nav-divider"></div>
+            <a href="{% url 'simulator' %}" class="nav-btn next-btn">
+                Try Full Simulator <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
 </div>
 
-<div class="main">
-    <div class="welcoming">
-        <h1> Coming Soon .... </h1>
-    </div>
-    <div class="button">
-        <a href="{% url 'welcome' %}" class="btn btn-outline-success btn-lg">
-        Main Page ?
-        </a>
+<style>
+/* Lesson Page Specific Styles */
+.lesson-container {
+    padding-bottom: 3rem;
+}
+
+/* Hero Section */
+.lesson-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 4rem 1rem;
+    margin-bottom: 3rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.lesson-hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    animation: rotate 20s linear infinite;
+}
+
+@keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.lesson-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.lesson-title {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #FFD6A5, #FFADAD);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.lesson-subtitle {
+    font-size: 1.2rem;
+    opacity: 0.95;
+}
+
+/* Lesson Sections */
+.lesson-section {
+    margin-bottom: 4rem;
+}
+
+.section-icon {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.section-icon i {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.section-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: #2d3748;
+}
+
+.section-text {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: #4a5568;
+}
+
+/* Info Box */
+.info-box {
+    background: linear-gradient(135deg, #667eea15, #764ba215);
+    border-left: 4px solid #764ba2;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.info-box i {
+    color: #764ba2;
+    margin-right: 0.5rem;
+}
+
+/* Visual Card */
+.visual-card {
+    background: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+}
+
+.kernel-visual {
+    text-align: center;
+}
+
+.kernel-title {
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.grid-3x3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    max-width: 200px;
+    margin: 0 auto;
+}
+
+.cell {
+    background: #667eea;
+    color: white;
+    padding: 0.75rem;
+    text-align: center;
+    border-radius: 0.5rem;
+    font-weight: 600;
+}
+
+.kernel-arrow {
+    margin: 1rem 0;
+    font-size: 1.2rem;
+    color: #764ba2;
+}
+
+.kernel-result {
+    background: #48bb78;
+    color: white;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    display: inline-block;
+    padding: 0.5rem 1rem;
+}
+
+/* Step Cards */
+.step-card {
+    text-align: center;
+    padding: 2rem;
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    position: relative;
+    transition: transform 0.3s ease;
+}
+
+.step-card:hover {
+    transform: translateY(-5px);
+}
+
+.step-number {
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.step-icon {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    margin-bottom: 1rem;
+}
+
+/* Filter Cards */
+.filter-card {
+    background: white;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+    height: 100%;
+}
+
+.filter-card:hover {
+    transform: translateY(-5px);
+}
+
+.filter-header {
+    padding: 1.5rem;
+    color: white;
+    text-align: center;
+}
+
+.filter-header i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+}
+
+.filter-header h3 {
+    font-size: 1.3rem;
+    margin: 0;
+}
+
+.average-bg { background: linear-gradient(135deg, #667eea, #764ba2); }
+.gaussian-bg { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.median-bg { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+
+.filter-body {
+    padding: 1.5rem;
+}
+
+.kernel-demo {
+    background: #f7fafc;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin: 1rem 0;
+    text-align: center;
+}
+
+.small-grid {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 50px);
+    gap: 0.25rem;
+    background: #e2e8f0;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+}
+
+.small-grid div {
+    background: white;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 0.25rem;
+    font-weight: 600;
+}
+
+.gaussian-grid div {
+    background: #fef3c7;
+}
+
+.kernel-note {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #718096;
+}
+
+.filter-features {
+    margin: 1rem 0;
+}
+
+.badge {
+    display: inline-block;
+    background: #e2e8f0;
+    color: #2d3748;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    margin: 0.25rem;
+}
+
+.badge.warning {
+    background: #fed7d7;
+    color: #9b2c2c;
+}
+
+.use-case {
+    background: #f7fafc;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.coming-soon-card {
+    opacity: 0.8;
+}
+
+.coming-badge {
+    background: #ed8936;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 0.25rem;
+    margin-left: 0.5rem;
+}
+
+/* Interactive Example */
+.interactive-box {
+    background: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.pixel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    max-width: 250px;
+    margin: 0 auto;
+}
+
+.pixel-cell {
+    background: #e2e8f0;
+    padding: 1rem;
+    text-align: center;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-family: monospace;
+    font-size: 1.1rem;
+}
+
+#centerPixel {
+    background: #fbbf24;
+    color: #78350f;
+}
+
+.filter-selector {
+    display: flex;
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.filter-btn {
+    flex: 1;
+    padding: 0.75rem;
+    background: #e2e8f0;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+}
+
+.result-box {
+    background: linear-gradient(135deg, #667eea15, #764ba215);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.result-label {
+    font-size: 0.9rem;
+    color: #718096;
+}
+
+.result-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.explanation {
+    font-size: 0.9rem;
+    color: #718096;
+    text-align: center;
+}
+
+/* Navigation Buttons */
+.lesson-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.nav-btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.back-btn {
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+.back-btn:hover {
+    background: #cbd5e0;
+    color: #2d3748;
+}
+
+.next-btn {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.next-btn:hover {
+    transform: translateX(5px);
+    color: white;
+}
+
+.nav-divider {
+    flex: 1;
+}
+
+/* Animations */
+.fade-in {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .lesson-title {
+        font-size: 2rem;
+    }
     
-    </div>
-</div>
+    .section-title {
+        font-size: 1.5rem;
+    }
+    
+    .pixel-grid {
+        max-width: 200px;
+    }
+    
+    .pixel-cell {
+        padding: 0.5rem;
+        font-size: 0.9rem;
+    }
+}
+</style>
 
-<div class="footer">
-    <!-- Add footer content if needed -->
-</div>
+<script>
+// Interactive Filter Calculator
+document.addEventListener('DOMContentLoaded', function() {
+    const pixelValues = [120, 125, 118, 122, 130, 127, 115, 128, 132];
+    const centerIndex = 4;
+    
+    // Kernel definitions
+    const kernels = {
+        average: [1/9, 1/9, 1/9, 1/9, 1/9, 1/9, 1/9, 1/9, 1/9],
+        gaussian: [1, 2, 1, 2, 4, 2, 1, 2, 1].map(v => v / 16)
+    };
+    
+    function calculateFilteredValue(kernelType) {
+        const kernel = kernels[kernelType];
+        let sum = 0;
+        for (let i = 0; i < pixelValues.length; i++) {
+            sum += pixelValues[i] * kernel[i];
+        }
+        return Math.round(sum);
+    }
+    
+    function updateResult(filterType) {
+        const newValue = calculateFilteredValue(filterType);
+        const resultDiv = document.getElementById('resultValue');
+        const explanationDiv = document.getElementById('explanation');
+        const centerSpan = document.getElementById('centerValue');
+        
+        resultDiv.textContent = newValue;
+        
+        if (filterType === 'average') {
+            explanationDiv.innerHTML = '✨ Average Filter: Each neighbor contributes equally. The new pixel becomes the mean of all 9 pixels.';
+        } else {
+            explanationDiv.innerHTML = '⭐ Gaussian Filter: Center pixels have more weight! Notice how the original value (130) influences the result more strongly.';
+        }
+        
+        // Animate the result
+        resultDiv.style.transform = 'scale(1.1)';
+        setTimeout(() => {
+            resultDiv.style.transform = 'scale(1)';
+        }, 300);
+    }
+    
+    // Add click handlers to filter buttons
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            const filterType = this.getAttribute('data-filter');
+            updateResult(filterType);
+        });
+    });
+    
+    // Initialize with average filter
+    updateResult('average');
+});
+</script>
 {% endblock %}

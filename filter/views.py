@@ -101,6 +101,8 @@ def average_filter_calculator(request):
         'result_data': result_data
     })
 
+
+
 import math
 from django.shortcuts import render
 
@@ -238,10 +240,10 @@ def generate_kernel_image(sigma):
         size += 1
 
     #create 2d gaussian kernel views 
-    kernel = cv.getGaussianKernel(size,sigma)
+    kernel = cv.getGaussianKernel(size, sigma)
     kernel_2d = np.outer(kernel, kernel)
 
-        # Normalize for display (0-255)
+    # Normalize for display (0-255)
     kernel_norm = (kernel_2d - kernel_2d.min()) / (kernel_2d.max() - kernel_2d.min())
     kernel_norm = (kernel_norm * 255).astype(np.uint8)
     
@@ -251,14 +253,18 @@ def generate_kernel_image(sigma):
     kernel_img.save(kernel_buffer, format='PNG')
     kernel_base64 = base64.b64encode(kernel_buffer.getvalue()).decode()
     
-    return f"data:image/png;base64,{kernel_base64}", kernel_2d, size
-
-
+    # Convert numpy array to list for template rendering
+    kernel_matrix_list = kernel_2d.tolist()
+    
+    return f"data:image/png;base64,{kernel_base64}", kernel_matrix_list, size
 
 def gaussian_filter_web(request):
     original_image = None
     filtered_image = None
     sigma_value = 5  # Default value
+    kernel_size = None  # Initialize with default value
+    kernel_matrix = None  # Initialize with default value
+    kernel_image = None  # Initialize with default value
     
     if request.method == 'POST':
         # Get sigma value from slider
@@ -309,17 +315,18 @@ def gaussian_filter_web(request):
                 filtered_image = base64.b64encode(filtered_buffer.getvalue()).decode()
                 filtered_image = f"data:image/png;base64,{filtered_image}"
     
-                #generate kernel visualization
+                # Generate kernel visualization
                 kernel_image, kernel_matrix, kernel_size = generate_kernel_image(sigma_value)
 
     return render(request, 'filter/gaussian_web.html', {
         'original_image': original_image,
         'filtered_image': filtered_image,
         'sigma_value': sigma_value,
-        'kernel_size': kernel_size,
-        'kernel_size':kernel_size,
-        'kernel_matrix': kernel_matrix,
+        'kernel_size': kernel_size,  # This will be None for GET requests
+        'kernel_matrix': kernel_matrix,  # This will be None for GET requests
+        'kernel_image': kernel_image,  # Added this to template context
     })
+
 
 def generate_average_kernel(kernel_size):
 

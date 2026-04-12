@@ -1,153 +1,660 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block content %}
-<div class="main">
-    <h1>UNIVERSAL AVERAGE FILTER CALCULATOR</h1>
+{% block title %}QUICK ACTION | Average Filter Calculator{% endblock %}
+
+{% block extra_head %}
+<style>
+/* ===== AVERAGE CALCULATOR SPECIFIC STYLES ===== */
+.calculator-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Hero Section */
+.calculator-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+    border-radius: 1.5rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.calculator-hero::before {
+    content: '📊';
+    position: absolute;
+    font-size: 6rem;
+    opacity: 0.1;
+    bottom: -20px;
+    right: -20px;
+}
+
+.calculator-hero h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+.calculator-hero p {
+    font-size: 1rem;
+    opacity: 0.95;
+}
+
+/* Form Sections */
+.form-section {
+    background: white;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.section-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #667eea;
+    display: inline-block;
+}
+
+.radio-group {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    transition: all 0.2s ease;
+}
+
+.radio-group label:hover {
+    background: #f8fafc;
+}
+
+.radio-group input[type="radio"] {
+    cursor: pointer;
+    accent-color: #667eea;
+}
+
+/* Kernel Size Control */
+.kernel-control {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.kernel-input {
+    width: 100px;
+    padding: 0.75rem;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    text-align: center;
+    transition: all 0.2s ease;
+}
+
+.kernel-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+.btn-generate {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-generate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+/* Pixel Grid */
+.pixel-grid-container {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 1rem;
+}
+
+.pixel-grid {
+    display: inline-grid;
+    gap: 0.75rem;
+    justify-content: center;
+    margin: 1rem auto;
+}
+
+.pixel-input {
+    width: 85px;
+    padding: 0.75rem;
+    text-align: center;
+    border: 2px solid #e2e8f0;
+    border-radius: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.pixel-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+.pixel-input.center-highlight {
+    background: #fef3c7;
+    border-color: #f59e0b;
+}
+
+/* Results Section */
+.results-section {
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    margin-top: 2rem;
+}
+
+.results-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.results-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+}
+
+/* Stats Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #64748b;
+    margin-bottom: 0.25rem;
+}
+
+.stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #667eea;
+}
+
+/* Pixel Values Display */
+.pixel-values-display {
+    background: white;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.pixel-grid-display {
+    display: grid;
+    gap: 0.5rem;
+    justify-content: center;
+    margin: 1rem 0;
+}
+
+.pixel-cell {
+    background: #f1f5f9;
+    padding: 0.75rem;
+    text-align: center;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    font-family: monospace;
+    font-size: 1rem;
+}
+
+/* Calculation Steps */
+.calculation-steps {
+    background: #f1f5f9;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.step {
+    padding: 0.5rem;
+    font-family: monospace;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.step:last-child {
+    border-bottom: none;
+}
+
+/* Result Box */
+.result-box {
+    background: linear-gradient(135deg, #d4edda, #c3e6cb);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.result-value {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #155724;
+    font-family: monospace;
+}
+
+.result-label {
+    font-size: 0.9rem;
+    color: #155724;
+    margin-bottom: 0.5rem;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-calculate {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 0.85rem 2rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex: 1;
+}
+
+.btn-calculate:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+}
+
+.btn-new {
+    background: #64748b;
+    color: white;
+    text-decoration: none;
+    padding: 0.85rem 2rem;
+    border-radius: 2rem;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.btn-new:hover {
+    background: #475569;
+    color: white;
+}
+
+/* Kernel Size Warning */
+.kernel-warning {
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .calculator-hero h1 {
+        font-size: 1.5rem;
+    }
     
+    .pixel-input {
+        width: 60px;
+        padding: 0.5rem;
+        font-size: 0.75rem;
+    }
+    
+    .pixel-grid {
+        gap: 0.5rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="calculator-container">
+    <!-- Hero Section -->
+    <div class="calculator-hero">
+        <h1>
+            <i class="fas fa-calculator me-2"></i>
+            Universal Average Filter Calculator
+        </h1>
+        <p>Learn how average filtering works — all pixels contribute equally to create a smooth result</p>
+    </div>
+
     <form method="post" id="filterForm">
         {% csrf_token %}
         
         <!-- Input Method Selection -->
-        <div style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
-            <h3>Select Input Method:</h3>
-            <label style="margin-right: 20px;">
-                <input type="radio" name="input_method" value="manual" checked onclick="toggleInputMethod()"> 
-                Manual Entry
-            </label>
-            <label>
-                <input type="radio" name="input_method" value="random" onclick="toggleInputMethod()"> 
-                Random Generation
-            </label>
-            
-            <!-- Image Type Selection (shown only for random) -->
-            <div id="imageTypeDiv" style="display: none; margin-top: 15px;">
-                <h4>Select Image Type:</h4>
-                <label style="margin-right: 20px;">
-                    <input type="radio" name="image_type" value="grayscale"> 
-                    Grayscale (0-255)
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-mouse-pointer me-2"></i>
+                Select Input Method
+            </div>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="input_method" value="manual" checked onclick="toggleInputMethod()">
+                    <i class="fas fa-keyboard"></i> Manual Entry
                 </label>
                 <label>
-                    <input type="radio" name="image_type" value="bgr"> 
-                    BGR Color (0-255 per channel)
+                    <input type="radio" name="input_method" value="random" onclick="toggleInputMethod()">
+                    <i class="fas fa-dice"></i> Random Generation
                 </label>
+            </div>
+            
+            <!-- Image Type Selection (for random mode) -->
+            <div id="imageTypeDiv" style="display: none; margin-top: 1rem;">
+                <div class="section-title" style="font-size: 1rem; border-bottom-color: #f59e0b;">
+                    <i class="fas fa-image me-2"></i>
+                    Select Image Type
+                </div>
+                <div class="radio-group">
+                    <label>
+                        <input type="radio" name="image_type" value="grayscale" checked>
+                        <i class="fas fa-circle"></i> Grayscale (0-255)
+                    </label>
+                    <label>
+                        <input type="radio" name="image_type" value="bgr">
+                        <i class="fas fa-palette"></i> BGR Color (0-255 per channel)
+                    </label>
+                </div>
             </div>
         </div>
         
         <!-- Kernel Size Input -->
-        <div style="margin-bottom: 20px;">
-            <label for="kernel_size">Kernel Size:</label>
-            <input type="number" 
-                   name="kernel_size" 
-                   id="kernel_size" 
-                   min="1" 
-                   max="5" 
-                   required
-                   style="width: 100px; padding: 5px;">
-            <button type="button" id="generateGrid" class="btn btn-info">Generate Grid</button>
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-th me-2"></i>
+                Define Kernel Size
+            </div>
+            <div class="kernel-control">
+                <input type="number" 
+                       name="kernel_size" 
+                       id="kernel_size" 
+                       min="1" 
+                       max="5" 
+                       value="3"
+                       required
+                       class="kernel-input"
+                       placeholder="1-5">
+                <button type="button" id="generateGrid" class="btn-generate">
+                    <i class="fas fa-table me-2"></i> Generate Grid
+                </button>
+            </div>
+            <div class="kernel-warning">
+                <i class="fas fa-info-circle me-1"></i>
+                Kernel size determines how many pixels are averaged. 3×3 = 9 pixels, 5×5 = 25 pixels
+            </div>
         </div>
         
         <!-- Dynamic Pixel Grid -->
-        <div id="pixelGrid" style="margin: 20px 0;"></div>
+        <div id="pixelGrid" class="pixel-grid-container"></div>
         
-        <!-- Submit Button -->
-        <button type="submit" id="calculateBtn" style="display: none;" class="btn btn-success">Calculate Average</button>
+        <!-- Calculate Button -->
+        <button type="submit" id="calculateBtn" style="display: none;" class="btn-calculate">
+            <i class="fas fa-chart-line me-2"></i> Calculate Average
+        </button>
     </form>
     
+    <!-- Results Section -->
     {% if result_data %}
-    <div class="results" style="margin-top: 30px; background: #f0f0f0; padding: 20px; border-radius: 10px;">
-        <h2>Results:</h2>
-        <p><strong>Input Method:</strong> {{ result_data.input_method|title }}</p>
-        {% if result_data.image_type != 'N/A' %}
-            <p><strong>Image Type:</strong> {{ result_data.image_type|upper }}</p>
-        {% endif %}
-        <p><strong>Kernel:</strong> {{ result_data.kernel_size }}×{{ result_data.kernel_size }}</p>
-        <p><strong>Number of pixels:</strong> {{ result_data.num_pixels }}</p>
+    <div class="results-section">
+        <div class="results-header">
+            <i class="fas fa-chart-bar" style="font-size: 1.5rem; color: #667eea;"></i>
+            <h2>Calculation Results</h2>
+        </div>
         
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Input Method</div>
+                <div class="stat-value">{{ result_data.input_method|title }}</div>
+            </div>
+            {% if result_data.image_type != 'N/A' %}
+            <div class="stat-card">
+                <div class="stat-label">Image Type</div>
+                <div class="stat-value">{{ result_data.image_type|upper }}</div>
+            </div>
+            {% endif %}
+            <div class="stat-card">
+                <div class="stat-label">Kernel Size</div>
+                <div class="stat-value">{{ result_data.kernel_size }}×{{ result_data.kernel_size }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Pixels</div>
+                <div class="stat-value">{{ result_data.num_pixels }}</div>
+            </div>
+        </div>
+        
+        <!-- Display Pixel Values (for random mode) -->
         {% if result_data.pixel_values %}
-            <p><strong>Pixel Values:</strong> {{ result_data.pixel_values|slice:":10" }}{% if result_data.num_pixels > 10 %}...{% endif %}</p>
+        <div class="pixel-values-display">
+            <strong><i class="fas fa-th"></i> Pixel Values:</strong>
+            <div class="pixel-grid-display" style="grid-template-columns: repeat({{ result_data.kernel_size }}, minmax(70px, 80px));">
+                {% for value in result_data.pixel_values %}
+                <div class="pixel-cell">
+                    {{ value }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
         {% endif %}
         
-        <p><strong>Sum of all pixels:</strong> {{ result_data.total }}</p>
-        <p><strong>Fraction:</strong> 1/{{ result_data.num_pixels }} = {{ result_data.fraction|floatformat:6 }}</p>
-        <p><strong>Calculation:</strong> {{ result_data.total }} × {{ result_data.fraction|floatformat:6 }}</p>
-        <h3 style="color: green;">▶ OUTPUT PIXEL: {{ result_data.result|floatformat:2 }}</h3>
+        <!-- Calculation Steps -->
+        <div class="calculation-steps">
+            <strong><i class="fas fa-calculator"></i> Calculation Steps:</strong>
+            <div class="step">
+                1️⃣ Sum of all pixels = <strong>{{ result_data.total }}</strong>
+            </div>
+            <div class="step">
+                2️⃣ Number of pixels (N) = <strong>{{ result_data.num_pixels }}</strong>
+            </div>
+            <div class="step">
+                3️⃣ Fraction = 1/N = <strong>1/{{ result_data.num_pixels }}</strong> = <strong>{{ result_data.fraction|floatformat:6 }}</strong>
+            </div>
+            <div class="step">
+                4️⃣ Formula: Output = (Sum of pixels) × (1/N)
+            </div>
+            <div class="step">
+                5️⃣ Calculation: <strong>{{ result_data.total }}</strong> × <strong>{{ result_data.fraction|floatformat:6 }}</strong>
+            </div>
+        </div>
         
-        <div style="margin-top: 20px;">
-            <a href="{% url 'averagingcalc' %}" class="btn btn-primary">New Calculation</a>
+        <!-- Final Result -->
+        <div class="result-box">
+            <div class="result-label">
+                <i class="fas fa-chart-line me-1"></i>
+                FILTERED OUTPUT PIXEL VALUE
+            </div>
+            <div class="result-value">
+                {{ result_data.result|floatformat:2 }}
+            </div>
+            <div style="margin-top: 0.5rem; font-size: 0.85rem;">
+                {% if result_data.result|floatformat:0 != result_data.original_center|default:result_data.result|floatformat:0 %}
+                    The noise has been smoothed out by averaging with neighbors!
+                {% else %}
+                    All pixels have the same value — perfect uniformity!
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{% url 'averagingcalc' %}" class="btn-new">
+                <i class="fas fa-sync-alt me-2"></i> New Calculation
+            </a>
+            <a href="{% url 'averaging' %}" class="btn-new" style="background: #f5576c;">
+                <i class="fas fa-arrow-left me-2"></i> Back to Averaging Filtering
+            </a>
         </div>
     </div>
     {% endif %}
 </div>
 
 <script>
+    let currentKernelSize = 0;
+    
     function toggleInputMethod() {
         const randomRadio = document.querySelector('input[name="input_method"][value="random"]');
         const imageTypeDiv = document.getElementById('imageTypeDiv');
         const generateGridBtn = document.getElementById('generateGrid');
+        const pixelGrid = document.getElementById('pixelGrid');
+        const calculateBtn = document.getElementById('calculateBtn');
         
-        if (randomRadio.checked) {
+        if (randomRadio && randomRadio.checked) {
+            // Random mode
             imageTypeDiv.style.display = 'block';
-            // For random generation, we don't need manual grid input
             generateGridBtn.style.display = 'none';
-            document.getElementById('pixelGrid').innerHTML = '';
-            document.getElementById('calculateBtn').style.display = 'block';
+            pixelGrid.innerHTML = '';
+            calculateBtn.style.display = 'block';
         } else {
+            // Manual mode
             imageTypeDiv.style.display = 'none';
             generateGridBtn.style.display = 'inline-block';
-            document.getElementById('calculateBtn').style.display = 'none';
+            pixelGrid.innerHTML = '';
+            calculateBtn.style.display = 'none';
         }
     }
     
-    document.getElementById('generateGrid').addEventListener('click', function() {
-        const size = parseInt(document.getElementById('kernel_size').value);
+    function generatePixelGrid() {
+        const sizeInput = document.getElementById('kernel_size');
+        let size = parseInt(sizeInput.value);
+        
+        // Validate size
+        if (isNaN(size) || size < 1 || size > 5) {
+            alert('⚠️ Please enter a kernel size between 1 and 5');
+            return;
+        }
+        
         const gridContainer = document.getElementById('pixelGrid');
         const inputMethod = document.querySelector('input[name="input_method"]:checked').value;
         
         if (inputMethod === 'manual') {
-            if (size > 0 && size <= 5) {
-                gridContainer.innerHTML = '<h3>Enter Pixel Values:</h3>';
-                const grid = document.createElement('div');
-                grid.style.display = 'grid';
-                grid.style.gridTemplateColumns = `repeat(${size}, 100px)`;
-                grid.style.gap = '10px';
-                grid.style.marginBottom = '20px';
+            const numPixels = size * size;
+            const centerIndex = Math.floor(numPixels / 2);
+            
+            gridContainer.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <strong style="color: #1e293b;">
+                        <i class="fas fa-edit me-2"></i>
+                        Enter Pixel Values (0-255)
+                    </strong>
+                    <span style="font-size: 0.8rem; color: #f59e0b;">
+                        <i class="fas fa-star"></i> All pixels have EQUAL weight in average filtering
+                    </span>
+                </div>
+            `;
+            
+            const grid = document.createElement('div');
+            grid.className = 'pixel-grid';
+            grid.style.gridTemplateColumns = `repeat(${size}, minmax(70px, 85px))`;
+            
+            for (let i = 0; i < numPixels; i++) {
+                const row = Math.floor(i / size) + 1;
+                const col = (i % size) + 1;
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.name = `pixel_${i}`;
+                input.placeholder = `[${row}][${col}]`;
+                input.className = 'pixel-input';
+                input.required = true;
+                input.min = 0;
+                input.max = 255;
+                input.value = 128;
                 
-                for (let i = 0; i < size * size; i++) {
-                    const row = Math.floor(i / size) + 1;
-                    const col = (i % size) + 1;
-                    const input = document.createElement('input');
-                    input.type = 'number';
-                    input.name = `pixel_${i}`;
-                    input.placeholder = `[${row}][${col}]`;
-                    input.required = true;
-                    input.style.padding = '8px';
-                    input.style.textAlign = 'center';
-                    
-                    // Set range based on image type (if random was selected before)
-                    const imageType = document.querySelector('input[name="image_type"]:checked');
-                    if (imageType) {
-                        if (imageType.value === 'grayscale') {
-                            input.min = 0;
-                            input.max = 255;
-                        } else if (imageType.value === 'bgr') {
-                            input.min = 0;
-                            input.max = 255;
-                        }
-                    }
-                    
-                    grid.appendChild(input);
+                // Highlight center pixel
+                if (i === centerIndex) {
+                    input.classList.add('center-highlight');
+                    input.placeholder = `CENTER [${row}][${col}]`;
+                    input.title = "Center pixel - will be replaced by the average!";
                 }
                 
-                gridContainer.appendChild(grid);
-                document.getElementById('calculateBtn').style.display = 'block';
-            } else {
-                alert('Please enter a kernel size between 1 and 5');
+                grid.appendChild(input);
             }
+            
+            gridContainer.appendChild(grid);
+            
+            // Add explanation note
+            const note = document.createElement('div');
+            note.style.marginTop = '1rem';
+            note.style.padding = '0.75rem';
+            note.style.background = '#e0e7ff';
+            note.style.borderRadius = '0.5rem';
+            note.style.fontSize = '0.85rem';
+            note.innerHTML = '<i class="fas fa-lightbulb me-1" style="color: #667eea;"></i> <strong>💡 How it works:</strong> The center pixel will be replaced by the <strong>average of ALL pixels</strong> in this grid — including itself!';
+            gridContainer.appendChild(note);
+            
+            document.getElementById('calculateBtn').style.display = 'block';
+        }
+    }
+    
+    // Event Listeners
+    document.getElementById('generateGrid').addEventListener('click', generatePixelGrid);
+    
+    // Allow Enter key to trigger grid generation
+    document.getElementById('kernel_size').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            generatePixelGrid();
         }
     });
     
     // Initialize on page load
-    toggleInputMethod();
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleInputMethod();
+        // Set default kernel size value
+        const kernelInput = document.getElementById('kernel_size');
+        if (kernelInput && !kernelInput.value) {
+            kernelInput.value = 3;
+        }
+    });
 </script>
 {% endblock %}

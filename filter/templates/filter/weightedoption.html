@@ -1,42 +1,604 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block content %}
-<div class="header">
-    <!-- Add header content if needed -->
-</div>
+{% block title %}QUICK ACTION | Weighted (Gaussian) Filtering Operation{% endblock %}
 
-<div class="main">
-    <div class="welcoming">
-        <h1> <strong> WEIGHTED FILTERING OPERATION </strong>  </h1>
-    </div>
+{% block extra_head %}
+<style>
+/* ===== WEIGHTED FILTERING PAGE SPECIFIC STYLES ===== */
+.weighted-hero {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    padding: 3rem 1rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
 
-  <div class="card">
-  <h5 class="card-header">Calculate The Pixels</h5>
-  <div class="card-body">
-    <h5 class="card-title">Both type of image</h5>
-    <p class="card-text">random or manually key in</p>
-    <a href="{% url 'weightedcalc' %}" class="btn btn-primary"> Try ! </a>
-  </div>
+.weighted-hero::before {
+    content: '📊';
+    position: absolute;
+    font-size: 8rem;
+    opacity: 0.1;
+    bottom: -20px;
+    right: -20px;
+    transform: rotate(-15deg);
+}
 
-  <div class="card">
-  <h5 class="card-header">Image Filterization Simulation </h5>
-  <div class="card-body">
-    <h5 class="card-title">Simulate how filtered image look like</h5>
-    <p class="card-text">With supporting text below as a natural lead-in to additional content.</p>
-    <a href="{% url 'gaussian_filter_web' %}" class="btn btn-primary"> Try !</a>
-  </div>
+.hero-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
 
-</div>
+.hero-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.95;
+}
+
+/* Cards Grid */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.feature-card {
+    background: white;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 30px 45px -15px rgba(0, 0, 0, 0.2);
+}
+
+.card-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #f093fb, #f5576c, #f6d365);
+}
+
+.card-header-custom {
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    margin-bottom: 1rem;
+}
+
+.card-header-custom h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: #1e293b;
+}
+
+.card-header-custom p {
+    color: #64748b;
+    margin: 0.5rem 0 0 0;
+}
+
+.card-body-custom {
+    padding: 1.5rem;
+}
+
+.feature-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+}
+
+.feature-list li {
+    padding: 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #475569;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.feature-list li:last-child {
+    border-bottom: none;
+}
+
+.feature-list i {
+    width: 24px;
+    color: #f5576c;
+    font-size: 1rem;
+}
+
+.formula-box {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    padding: 1rem;
+    border-radius: 1rem;
+    margin: 1rem 0;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    border: 1px solid #fbbf24;
+}
+
+.formula {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #78350f;
+}
+
+.formula-desc {
+    font-size: 0.8rem;
+    color: #92400e;
+    margin-top: 0.5rem;
+}
+
+.btn-custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.8rem;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: white;
+    border: none;
+    border-radius: 2rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    width: 100%;
+    justify-content: center;
+}
+
+.btn-custom:hover {
+    transform: translateX(5px);
+    color: white;
+    box-shadow: 0 10px 20px -5px rgba(240, 147, 251, 0.4);
+}
+
+/* Visual Demo Section */
+.visual-demo {
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 2rem;
+    background: linear-gradient(135deg, #f8fafc, #f1f5f9);
+    border-radius: 1.5rem;
+}
+
+.demo-title {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.demo-title h3 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.kernel-visualization {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 1rem;
+    text-align: center;
+}
+
+.kernel-grid {
+    display: inline-grid;
+    grid-template-columns: repeat(3, 60px);
+    gap: 0.5rem;
+    background: #e2e8f0;
+    padding: 1rem;
+    border-radius: 1rem;
+    margin: 1rem 0;
+}
+
+.kernel-cell {
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    color: white;
+    padding: 0.75rem;
+    text-align: center;
+    border-radius: 0.5rem;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+.kernel-cell.highlight {
+    background: linear-gradient(135deg, #f6d365, #fda085);
+    transform: scale(1.05);
+}
+
+.kernel-divider {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #f5576c;
+    margin: 0.5rem 0;
+}
+
+.equal-value {
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #48bb78;
+}
+
+.example-comparison {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 1rem;
+    background: #fef3c7;
+    border-radius: 0.75rem;
+}
+
+.pixel-before, .pixel-after {
+    text-align: center;
+}
+
+.pixel-value {
+    font-size: 2rem;
+    font-weight: bold;
+    font-family: monospace;
+}
+
+.pixel-label {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+
+.arrow-icon {
+    font-size: 1.5rem;
+    color: #f59e0b;
+}
+
+/* Info Banner */
+.info-banner {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, #fce7f3, #fef3c7);
+    border-radius: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.info-banner i {
+    font-size: 1.5rem;
+    color: #f5576c;
+}
+
+.info-banner p {
+    margin: 0;
+    color: #1e293b;
+}
+
+/* Weight Comparison Table */
+.weight-table {
+    width: 100%;
+    margin: 1rem 0;
+    border-collapse: collapse;
+}
+
+.weight-table td {
+    padding: 0.5rem;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.weight-table td:first-child {
+    font-weight: 600;
+    color: #f5576c;
+}
+
+.sigma-note {
+    background: #f0fdf4;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 1.8rem;
+    }
     
+    .cards-grid {
+        grid-template-columns: 1fr;
+        padding: 0.5rem;
+    }
+    
+    .kernel-grid {
+        grid-template-columns: repeat(3, 45px);
+    }
+    
+    .kernel-cell {
+        padding: 0.5rem;
+        font-size: 0.75rem;
+    }
+}
+</style>
+{% endblock %}
 
-  
+{% block content %}
+<!-- Hero Section -->
+<div class="weighted-hero">
+    <div class="container">
+        <h1 class="hero-title">
+            <i class="fas fa-chart-simple me-2"></i>
+            Weighted (Gaussian) Filtering Operation
+        </h1>
+        <p class="hero-subtitle">
+            Learn how Gaussian filtering gives more importance to center pixels for natural-looking blur
+        </p>
+    </div>
 </div>
 
-</div>
+<!-- Quick Info Banner -->
+<div class="info-banner">
+    <i class="fas fa-star-of-life"></i>
+    <p><strong>✨ Why "Weighted"?</strong> Unlike average filtering, Gaussian filtering gives MORE importance to pixels near the center — creating a smoother, more natural blur effect!</p>
 </div>
 
-<div class="footer">
-    <!-- Add footer content if needed -->
+<!-- Main Cards Grid -->
+<div class="cards-grid">
+    
+    <!-- Card 1: Calculate The Pixels -->
+    <div class="feature-card">
+        <div class="card-glow"></div>
+        <div class="card-header-custom">
+            <div class="card-icon">
+                <i class="fas fa-calculator"></i>
+            </div>
+            <h3>Calculate The Pixels</h3>
+            <p>Practice weighted averaging calculations</p>
+        </div>
+        <div class="card-body-custom">
+            <p style="color: #475569; margin-bottom: 1rem;">
+                Understand how weighted kernels work by calculating pixel values yourself. 
+                Experience how center pixels influence the result more!
+            </p>
+            
+            <div class="formula-box">
+                <div class="formula">
+                    G[i,j] = <span style="font-size: 1.2rem;">1/16</span> × [<br>
+                    1·P₁ + 2·P₂ + 1·P₃ +<br>
+                    2·P₄ + 4·P₅ + 2·P₆ +<br>
+                    1·P₇ + 2·P₈ + 1·P₉<br>
+                    ]
+                </div>
+                <div class="formula-desc">
+                    Center pixel (P₅) has 4× more influence than corners!
+                </div>
+            </div>
+            
+            <ul class="feature-list">
+                <li><i class="fas fa-dice"></i> Generate random pixel values</li>
+                <li><i class="fas fa-keyboard"></i> Manually enter your own numbers</li>
+                <li><i class="fas fa-chalkboard-teacher"></i> See weighted vs average comparison</li>
+                <li><i class="fas fa-chart-line"></i> Understand the Gaussian distribution</li>
+            </ul>
+            
+            <a href="{% url 'weightedcalc' %}" class="btn-custom">
+                Start Weighted Calculation <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <!-- Card 2: Image Filterization Simulation -->
+    <div class="feature-card">
+        <div class="card-glow"></div>
+        <div class="card-header-custom">
+            <div class="card-icon">
+                <i class="fas fa-image"></i>
+            </div>
+            <h3>Image Filterization Simulation</h3>
+            <p>See Gaussian filtering in action</p>
+        </div>
+        <div class="card-body-custom">
+            <p style="color: #475569; margin-bottom: 1rem;">
+                Visualize how weighted filtering creates natural, soft blur effects. Perfect for portrait photography and edge detection preprocessing!
+            </p>
+            
+            <div class="formula-box">
+                <div class="formula">
+                    <i class="fas fa-th"></i> Gaussian Kernel (3×3)
+                </div>
+                <div class="formula-desc" style="font-size: 0.85rem;">
+                    [1  2  1]<br>
+                    [2  4  2]<br>
+                    [1  2  1]  ÷ 16
+                </div>
+            </div>
+            
+            <ul class="feature-list">
+                <li><i class="fas fa-upload"></i> Upload your own image</li>
+                <li><i class="fas fa-sliders-h"></i> Adjust sigma (σ) for different blur intensities</li>
+                <li><i class="fas fa-chart-simple"></i> Compare average vs Gaussian filtering</li>
+                <li><i class="fas fa-camera"></i> Perfect for bokeh effects simulation</li>
+            </ul>
+            
+            <a href="{% url 'gaussian_filter_web' %}" class="btn-custom">
+                Launch Gaussian Simulator <i class="fas fa-play"></i>
+            </a>
+        </div>
+    </div>
 </div>
+
+<!-- Visual Demo Section - Understanding Weighted Filtering -->
+<div class="visual-demo">
+    <div class="demo-title">
+        <h3><i class="fas fa-chart-bell"></i> Understanding Gaussian (Normal) Distribution</h3>
+        <p style="color: #64748b;">Why center pixels matter more — the math behind natural blur</p>
+    </div>
+    
+    <div class="demo-grid">
+        <!-- Kernel Visualization -->
+        <div class="kernel-visualization">
+            <h5><i class="fas fa-th"></i> Weighted Kernel (3×3)</h5>
+            <div class="kernel-grid">
+                <div class="kernel-cell">1</div>
+                <div class="kernel-cell">2</div>
+                <div class="kernel-cell">1</div>
+                <div class="kernel-cell">2</div>
+                <div class="kernel-cell highlight">4</div>
+                <div class="kernel-cell">2</div>
+                <div class="kernel-cell">1</div>
+                <div class="kernel-cell">2</div>
+                <div class="kernel-cell">1</div>
+            </div>
+            <div class="kernel-divider">
+                <i class="fas fa-divide"></i> 16
+            </div>
+            <div class="equal-value">
+                Total Weight = 16
+            </div>
+            <p class="mt-3" style="font-size: 0.9rem; color: #64748b;">
+                <strong>✨ Center pixel weight:</strong> 4/16 = 25% of the result<br>
+                <strong>📐 Corner pixel weight:</strong> 1/16 = 6.25% only!
+            </p>
+        </div>
+        
+        <!-- Weight Distribution Table -->
+        <div class="kernel-visualization">
+            <h5><i class="fas fa-chart-pie"></i> Weight Distribution</h5>
+            <table class="weight-table">
+                <tr>
+                    <td>Position</td>
+                    <td>Weight</td>
+                    <td>Percentage</td>
+                    <td>Visual</td>
+                </tr>
+                <tr>
+                    <td>🎯 Center</td>
+                    <td><strong>4</strong></td>
+                    <td>25%</td>
+                    <td>██████████</td>
+                </tr>
+                <tr>
+                    <td>⬆️⬇️⬅️➡️ Edges</td>
+                    <td><strong>2</strong></td>
+                    <td>12.5%</td>
+                    <td>█████</td>
+                </tr>
+                <tr>
+                    <td>🔲 Corners</td>
+                    <td><strong>1</strong></td>
+                    <td>6.25%</td>
+                    <td>██</td>
+                </tr>
+            </table>
+            <div class="sigma-note">
+                <i class="fas fa-chart-line"></i> Gaussian function: G(x,y) = <sup>1</sup>/<sub>2πσ²</sub> e<sup>-(x²+y²)/2σ²</sup>
+            </div>
+        </div>
+        
+        <!-- Real Example Comparison -->
+        <div class="kernel-visualization">
+            <h5><i class="fas fa-microscope"></i> Real Example</h5>
+            <div class="example-comparison">
+                <div class="pixel-before">
+                    <div class="pixel-label">Original Pixels</div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 40px); gap: 4px; margin: 10px 0;">
+                        <div style="background:#e2e8f0; padding: 5px;">120</div>
+                        <div style="background:#e2e8f0; padding: 5px;">125</div>
+                        <div style="background:#e2e8f0; padding: 5px;">118</div>
+                        <div style="background:#e2e8f0; padding: 5px;">122</div>
+                        <div style="background:#fbbf24; padding: 5px; font-weight:bold;">130</div>
+                        <div style="background:#e2e8f0; padding: 5px;">127</div>
+                        <div style="background:#e2e8f0; padding: 5px;">115</div>
+                        <div style="background:#e2e8f0; padding: 5px;">128</div>
+                        <div style="background:#e2e8f0; padding: 5px;">132</div>
+                    </div>
+                </div>
+                <div class="arrow-icon">
+                    <i class="fas fa-arrow-right"></i>
+                </div>
+                <div class="pixel-after">
+                    <div class="pixel-label">Weighted Result</div>
+                    <div class="pixel-value" style="color: #10b981;">126</div>
+                    <div class="pixel-label mt-2" style="font-size: 0.7rem;">vs Average: 124</div>
+                </div>
+            </div>
+            <div class="formula-box mt-3" style="background: #fef3c7;">
+                <div class="formula" style="font-size: 0.8rem;">
+                    (1×120 + 2×125 + 1×118 + 2×122 + 4×130 + 2×127 + 1×115 + 2×128 + 1×132) ÷ 16 = 126
+                </div>
+                <div class="formula-desc">
+                    Center pixel (130) influences result more than corners!
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Comparison Section: Average vs Weighted -->
+<div style="max-width: 1200px; margin: 2rem auto; padding: 0 1rem;">
+    <div style="background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 1.5rem; padding: 2rem;">
+        <h4 style="text-align: center; margin-bottom: 1.5rem; color: #1e293b;">
+            <i class="fas fa-balance-scale me-2"></i>
+            Average Filter vs Gaussian Filter
+        </h4>
+        <div class="row">
+            <div class="col-md-6">
+                <div style="background: white; padding: 1.5rem; border-radius: 1rem; margin-bottom: 1rem;">
+                    <i class="fas fa-chart-line" style="color: #667eea; font-size: 1.5rem;"></i>
+                    <h5 style="margin-top: 0.5rem;">Average Filter</h5>
+                    <ul style="color: #475569;">
+                        <li>📐 All pixels equal weight</li>
+                        <li>⚡ Faster computation</li>
+                        <li>🔲 Creates box-like blur</li>
+                        <li>⚠️ Can create artifacts</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div style="background: white; padding: 1.5rem; border-radius: 1rem; margin-bottom: 1rem;">
+                    <i class="fas fa-chart-simple" style="color: #f5576c; font-size: 1.5rem;"></i>
+                    <h5 style="margin-top: 0.5rem;">Gaussian (Weighted) Filter</h5>
+                    <ul style="color: #475569;">
+                        <li>🎯 Center-weighted distribution</li>
+                        <li>🌈 Natural, smooth blur</li>
+                        <li>📸 Preserves gradients better</li>
+                        <li>✨ Industry standard for blur</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Navigation Tip -->
+<div style="text-align: center; margin: 2rem auto; padding: 1rem;">
+    <div class="d-inline-block" style="background: white; padding: 0.75rem 1.5rem; border-radius: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+        <i class="fas fa-lightbulb me-2" style="color: #f59e0b;"></i>
+        <span style="color: #475569;">💡 <strong>Pro tip:</strong> Gaussian filtering is preferred for portrait photography and medical imaging because it preserves natural-looking transitions!</span>
+    </div>
+</div>
+
 {% endblock %}

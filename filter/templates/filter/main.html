@@ -1,27 +1,114 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block content %}
-<div class="header">
-    <!-- Add header content if needed -->
-</div>
+{% block title %}QUICK ACTION | Welcome to Image Filtering{% endblock %}
 
-<div class="main">
-    <div class="welcoming">
-        <h1>Hey Welcome back,<br>Dude</h1>
+{% block content %}
+<div class="main" style="min-height: 80vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem 1.5rem 4rem;">
+    
+    <!-- Hero Welcome Section -->
+    <div class="welcoming" style="max-width: 800px;">
+        <h1 style="font-size: 3.2rem; font-weight: 700; line-height: 1.2; background: linear-gradient(to right, #0f172a, #2d3a6e, #1e3c72); background-clip: text; -webkit-background-clip: text; color: transparent; margin-bottom: 1.2rem; letter-spacing: -0.02em;">
+            Hey, welcome back! 🌟<br>
+            Ready to master <span style="color: #f59e0b; background: none; -webkit-background-clip: unset; background-clip: unset;">Image Filtering</span> today?
+        </h1>
+        
+        <p style="font-size: 1.2rem; color: #475569; margin-top: 1rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+            Transform your understanding of computer vision — from blur basics to Gaussian magic.
+        </p>
     </div>
-    <div class="button">
-        <a href="{% url 'lesson' %}" class="btn btn-primary btn-lg">
-        Lesson ?
+    
+    <!-- CTA Buttons -->
+    <div class="button" style="display: flex; gap: 1.8rem; flex-wrap: wrap; justify-content: center; margin-top: 2rem;">
+        <a href="{% url 'lesson' %}" class="btn btn-primary btn-lg" style="padding: 0.9rem 2.2rem; font-weight: 600; border-radius: 3rem; font-size: 1.1rem; background: linear-gradient(105deg, #1e3c72, #2a5298); box-shadow: 0 10px 20px -8px rgba(30, 60, 114, 0.3); transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);">
+            <i class="fas fa-graduation-cap me-2"></i> Start Lesson
         </a>
     
-        <a href="{% url 'simulator' %}" class="btn btn-secondary btn-lg">
-        Try simulator 
+        <a href="{% url 'simulator' %}" class="btn btn-secondary btn-lg" style="padding: 0.9rem 2.2rem; font-weight: 600; border-radius: 3rem; font-size: 1.1rem; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(4px); color: #1e3c72; border: 1px solid rgba(30, 60, 114, 0.2); transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);">
+            <i class="fas fa-sliders-h me-2"></i> Try Simulator
         </a>
+    </div>
+    
+    <!-- Inspiring Badge -->
+    <div style="margin-top: 2rem; background: rgba(255,255,240,0.5); backdrop-filter: blur(4px); padding: 0.5rem 1.5rem; border-radius: 40px; display: inline-block;">
+        <i class="fas fa-magic me-1" style="color: #f59e0b;"></i> 
+        <span style="color: #4b5563; font-size: 0.9rem;">Learn smoothing, noise reduction & edge preservation — interactive kernels inside!</span>
+    </div>
+    
+    <!-- Feature Cards Grid - Educational Preview -->
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 4rem; max-width: 1100px; margin-left: auto; margin-right: auto;">
+        
+        <!-- Card 1: Average Filtering -->
+        <div style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(2px); border-radius: 2rem; padding: 1.5rem 1.8rem; width: 260px; transition: all 0.3s ease; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); text-align: center;">
+            <i class="fas fa-chart-line" style="font-size: 2.5rem; background: linear-gradient(145deg, #2a5298, #f59e0b); background-clip: text; -webkit-background-clip: text; color: transparent; margin-bottom: 1rem;"></i>
+            <h4 style="font-weight: 600; font-size: 1.25rem; margin-bottom: 0.5rem;">Average Filtering</h4>
+            <p style="font-size: 0.9rem; color: #475569;">Smooths images by averaging neighbor pixels — perfect for reducing basic noise & grain.</p>
+            <div style="margin-top: 1rem; font-size: 0.75rem; color: #94a3b8;">
+                <i class="fas fa-calculator"></i> Box blur • Uniform kernel
+            </div>
+        </div>
+        
+        <!-- Card 2: Gaussian Filtering -->
+        <div style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(2px); border-radius: 2rem; padding: 1.5rem 1.8rem; width: 260px; transition: all 0.3s ease; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); text-align: center;">
+            <i class="fas fa-chart-simple" style="font-size: 2.5rem; background: linear-gradient(145deg, #2a5298, #f59e0b); background-clip: text; -webkit-background-clip: text; color: transparent; margin-bottom: 1rem;"></i>
+            <h4 style="font-weight: 600; font-size: 1.25rem; margin-bottom: 0.5rem;">Gaussian Filtering</h4>
+            <p style="font-size: 0.9rem; color: #475569;">Weighted smoothing that preserves natural gradients & creates softer, natural transitions.</p>
+            <div style="margin-top: 1rem; font-size: 0.75rem; color: #94a3b8;">
+                <i class="fas fa-chart-bell"></i> Normal distribution • Edge-aware
+            </div>
+        </div>
+        
+        <!-- Card 3: Interactive Simulator -->
+        <div style="background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(2px); border-radius: 2rem; padding: 1.5rem 1.8rem; width: 260px; transition: all 0.3s ease; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05); text-align: center;">
+            <i class="fas fa-brain" style="font-size: 2.5rem; background: linear-gradient(145deg, #2a5298, #f59e0b); background-clip: text; -webkit-background-clip: text; color: transparent; margin-bottom: 1rem;"></i>
+            <h4 style="font-weight: 600; font-size: 1.25rem; margin-bottom: 0.5rem;">Live Simulator</h4>
+            <p style="font-size: 0.9rem; color: #475569;">Adjust kernel size, visualize real-time filtering effects on sample images instantly.</p>
+            <div style="margin-top: 1rem; font-size: 0.75rem; color: #94a3b8;">
+                <i class="fas fa-sliders-h"></i> Real-time • Interactive learning
+            </div>
+        </div>
+    </div>
+    
+    <!-- Extra Quote for Inspiration -->
+    <div style="margin-top: 3.5rem; font-style: italic; color: #64748b; font-size: 0.95rem; border-left: 3px solid #f59e0b; padding-left: 1.2rem; max-width: 500px;">
+        <i class="fas fa-quote-left me-1" style="color: #f59e0b;"></i> Every pixel tells a story — filtering reveals the hidden patterns.
     </div>
 </div>
 
-<div class="footer">
-    <!-- Add footer content if needed -->
-</div>
+<style>
+    /* Hover effects for cards */
+    .main div[style*="border-radius: 2rem"]:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+        background: rgba(255, 255, 255, 0.98);
+    }
+    
+    /* Button hover effects */
+    .btn-primary:hover {
+        transform: translateY(-4px);
+        background: linear-gradient(105deg, #163256, #1f457e);
+        box-shadow: 0 20px 28px -12px rgba(30, 60, 114, 0.4);
+    }
+    
+    .btn-secondary:hover {
+        background: white;
+        transform: translateY(-4px);
+        border-color: rgba(30, 60, 114, 0.4);
+        box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .welcoming h1 {
+            font-size: 2rem !important;
+        }
+        .btn {
+            padding: 0.7rem 1.6rem !important;
+            font-size: 0.95rem !important;
+        }
+        .button {
+            gap: 1rem !important;
+        }
+    }
+</style>
 {% endblock %}
