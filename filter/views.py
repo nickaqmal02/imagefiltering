@@ -224,18 +224,19 @@ def weighted_calculation(request):
     })
 
 
-import cv2 as cv
-import numpy as np
-import base64
+
+
 from django.shortcuts import render
 from django.core.files.uploadedfile import InMemoryUploadedFile
-from PIL import Image
-import io
+
 
 def generate_kernel_image(sigma):
     import cv2 as cv
     import numpy as np
-    
+    import io
+    from PIL import Image
+    import base64
+
     size = 2 * int(3 * sigma) + 1
     if size < 3 :
         size = 3
@@ -262,6 +263,13 @@ def generate_kernel_image(sigma):
     return f"data:image/png;base64,{kernel_base64}", kernel_matrix_list, size
 
 def gaussian_filter_web(request):
+    import cv2 as cv
+    import numpy as np
+    import io
+    from PIL import Image
+    import base64
+    
+
     original_image = None
     filtered_image = None
     sigma_value = 5  # Default value
@@ -332,6 +340,11 @@ def gaussian_filter_web(request):
 
 
 def generate_average_kernel(kernel_size):
+    import cv2 as cv
+    import numpy as np
+    import io
+    from PIL import Image
+    import base64
 
     # genereate averate kernel visualization
     # Create kernel with equal weights
@@ -349,14 +362,14 @@ def generate_average_kernel(kernel_size):
     
     return f"data:image/png;base64,{kernel_base64}", kernel_2d
 
-import cv2 as cv
-import numpy as np
-import base64
-from django.shortcuts import render
-from PIL import Image
-import io
 
 def generate_average_kernel(kernel_size):
+    import cv2 as cv
+    import numpy as np
+    import io
+    from PIL import Image
+    import base64
+
     """Generate average kernel visualization"""
     # Create kernel with equal weights
     kernel_2d = np.ones((kernel_size, kernel_size)) / (kernel_size * kernel_size)
@@ -377,6 +390,13 @@ def generate_average_kernel(kernel_size):
     return f"data:image/png;base64,{kernel_base64}", kernel_list
 
 def average_filter_web(request):
+
+    import cv2 as cv
+    import numpy as np
+    import io
+    from PIL import Image
+    import base64
+
     original_image = None
     filtered_image = None
     kernel_image = None
