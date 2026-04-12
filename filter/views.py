@@ -279,7 +279,7 @@ def gaussian_filter_web(request):
     
     if request.method == 'POST':
         # Get sigma value from slider
-        sigma_value = int(request.POST.get('sigma', 5))
+        sigma_value = float(request.POST.get('sigma', 5))
         
         # Get uploaded image
         if request.FILES.get('image'):
