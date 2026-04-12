@@ -15,8 +15,24 @@ SECRET_KEY = 'django-insecure-!nb3@yuy952-tspecj4&*!bc_diomh6@o)srhg$kno+2_g_1&#
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+# Allow all hosts (or specify your domain)
+ALLOWED_HOSTS = [
+    'web-production-bd595.up.railway.app',
+    'localhost',
+    '127.0.0.1',
+    '.railway.app',  # Allow any railway.app subdomain
+]
 
+CSRF_TRUSTED_ORIGINS = [
+    'https://web-production-bd595.up.railway.app',
+    'https://*.railway.app',
+]
+
+# Also set these for better security
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+SECURE_SSL_REDIRECT = True  # Redirect all HTTP to HTTPS
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
 
 # Application definition
 
