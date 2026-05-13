@@ -1,41 +1,14 @@
-
 from pathlib import Path
 import os
+import sys
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
-
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-!nb3@yuy952-tspecj4&*!bc_diomh6@o)srhg$kno+2_g_1&#'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-# Allow all hosts (or specify your domain)
-ALLOWED_HOSTS = [
-    'web-production-bd595.up.railway.app',
-    'localhost',
-    '127.0.0.1',
-    '.railway.app',  # Allow any railway.app subdomain
-]
-
-CSRF_TRUSTED_ORIGINS = [
-    'https://web-production-bd595.up.railway.app',
-    'https://*.railway.app',
-]
-
-# Also set these for better security
-SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-SECURE_SSL_REDIRECT = True  # Redirect all HTTP to HTTPS
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
-
 # Application definition
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -76,10 +49,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'myproject.wsgi.application'
 
-
 # Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -87,10 +57,7 @@ DATABASES = {
     }
 }
 
-
 # Password validation
-# https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
@@ -106,28 +73,74 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
-
 # Internationalization
-# https://docs.djangoproject.com/en/6.0/topics/i18n/
-
 LANGUAGE_CODE = 'en-us'
-
 TIME_ZONE = 'UTC'
-
 USE_I18N = True
-
 USE_TZ = True
 
-
 # Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.0/howto/static-files/
-
 STATIC_URL = 'static/'
-
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # Added for production
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
-STATICSTORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# Fixed: Changed STATICSTORAGE to STATICFILES_STORAGE
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
+# Default primary key field type
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# ============================================================
+# ENVIRONMENT DETECTION - Development vs Production
+# ============================================================
+
+# Detect if we're running in development (using runserver)
+IS_DEVELOPMENT = 'runserver' in sys.argv
+IS_PRODUCTION = os.environ.get('RAILWAY_ENVIRONMENT') == 'production'
+
+if IS_DEVELOPMENT:
+    # DEVELOPMENT MODE (on your Mac)
+    DEBUG = True
+    SECURE_SSL_REDIRECT = False
+    SESSION_COOKIE_SECURE = False
+    CSRF_COOKIE_SECURE = False
+    SECURE_HSTS_SECONDS = 0
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    
+    ALLOWED_HOSTS = [
+        'localhost',
+        '127.0.0.1',
+        '0.0.0.0',
+    ]
+    
+    CSRF_TRUSTED_ORIGINS = []
+    
+    # No proxy header needed for development
+    # SECURE_PROXY_SSL_HEADER = None
+    
+else:
+    # PRODUCTION MODE (on Railway)
+    DEBUG = False
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000  # 1 year
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+    
+    ALLOWED_HOSTS = [
+        'web-production-bd595.up.railway.app',
+        '.railway.app',  # Allow any railway.app subdomain
+        'localhost',
+        '127.0.0.1',
+    ]
+    
+    CSRF_TRUSTED_ORIGINS = [
+        'https://web-production-bd595.up.railway.app',
+        'https://*.railway.app',
+    ]
+    
+    # Tell Django to trust the HTTPS header from Railway's proxy
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

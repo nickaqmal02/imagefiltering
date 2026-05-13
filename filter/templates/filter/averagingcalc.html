@@ -1,3 +1,5 @@
+<!-- averaging calculation -->
+
 {% extends "base.html" %}
 {% load static %}
 
@@ -90,16 +92,31 @@
     accent-color: #667eea;
 }
 
-/* Kernel Size Control */
-.kernel-control {
+/* Filter Size Control */
+.filter-control {
     display: flex;
     align-items: center;
     gap: 1rem;
     flex-wrap: wrap;
 }
 
-.kernel-input {
-    width: 100px;
+.filter-input-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #f8fafc;
+    padding: 0.5rem 1rem;
+    border-radius: 0.75rem;
+    border: 2px solid #e2e8f0;
+}
+
+.filter-input-group span {
+    font-weight: 600;
+    color: #64748b;
+}
+
+.filter-dim-input {
+    width: 80px;
     padding: 0.75rem;
     border: 2px solid #e2e8f0;
     border-radius: 0.75rem;
@@ -108,7 +125,7 @@
     transition: all 0.2s ease;
 }
 
-.kernel-input:focus {
+.filter-dim-input:focus {
     outline: none;
     border-color: #667eea;
     box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
@@ -130,12 +147,35 @@
     box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
 }
 
+.preset-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.preset-btn {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.5rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.preset-btn:hover {
+    background: #e2e8f0;
+    border-color: #667eea;
+}
+
 /* Pixel Grid */
 .pixel-grid-container {
     margin: 1.5rem 0;
     padding: 1rem;
     background: #f8fafc;
     border-radius: 1rem;
+    overflow-x: auto;
 }
 
 .pixel-grid {
@@ -223,6 +263,7 @@
     border-radius: 0.75rem;
     padding: 1rem;
     margin: 1rem 0;
+    overflow-x: auto;
 }
 
 .pixel-grid-display {
@@ -326,7 +367,7 @@
     color: white;
 }
 
-/* Kernel Size Warning */
+/* Filter Size Warning */
 .kernel-warning {
     background: #fef3c7;
     border-left: 4px solid #f59e0b;
@@ -409,29 +450,54 @@
             </div>
         </div>
         
-        <!-- Kernel Size Input -->
+        <!-- Filter Size Input -->
         <div class="form-section">
             <div class="section-title">
                 <i class="fas fa-th me-2"></i>
-                Define Kernel Size
+                Define Filter Size (Rows × Columns)
             </div>
-            <div class="kernel-control">
-                <input type="number" 
-                       name="kernel_size" 
-                       id="kernel_size" 
-                       min="1" 
-                       max="5" 
-                       value="3"
-                       required
-                       class="kernel-input"
-                       placeholder="1-5">
+            <div class="filter-control">
+                <div class="filter-input-group">
+                    <span>1 /</span>
+                    <input type="number" 
+                           name="filter_rows" 
+                           id="filter_rows" 
+                           min="1" 
+                           max="5" 
+                           value="3"
+                           required
+                           class="filter-dim-input"
+                           placeholder="Rows">
+                    <span>×</span>
+                    <input type="number" 
+                           name="filter_cols" 
+                           id="filter_cols" 
+                           min="1" 
+                           max="7" 
+                           value="3"
+                           required
+                           class="filter-dim-input"
+                           placeholder="Cols">
+                </div>
                 <button type="button" id="generateGrid" class="btn-generate">
                     <i class="fas fa-table me-2"></i> Generate Grid
                 </button>
             </div>
+            
+            <!-- Preset Examples -->
+            <div class="preset-buttons">
+                <span style="font-size: 0.8rem; color: #64748b; align-self: center;">Popular sizes:</span>
+                <button type="button" class="preset-btn" onclick="setFilterSize(1,1)">1×1</button>
+                <button type="button" class="preset-btn" onclick="setFilterSize(3,3)">3×3</button>
+                <button type="button" class="preset-btn" onclick="setFilterSize(5,5)">5×5</button>
+                <button type="button" class="preset-btn" onclick="setFilterSize(3,5)">3×5</button>
+                <button type="button" class="preset-btn" onclick="setFilterSize(5,7)">5×7</button>
+                <button type="button" class="preset-btn" onclick="setFilterSize(2,4)">2×4</button>
+            </div>
+            
             <div class="kernel-warning">
                 <i class="fas fa-info-circle me-1"></i>
-                Kernel size determines how many pixels are averaged. 3×3 = 9 pixels, 5×5 = 25 pixels
+                <strong>Filter size = 1/(rows × cols)</strong> — For example: 1/15 means a 3×5 filter (15 pixels total)
             </div>
         </div>
         
@@ -465,20 +531,20 @@
             </div>
             {% endif %}
             <div class="stat-card">
-                <div class="stat-label">Kernel Size</div>
-                <div class="stat-value">{{ result_data.kernel_size }}×{{ result_data.kernel_size }}</div>
+                <div class="stat-label">Filter Size</div>
+                <div class="stat-value">{{ result_data.filter_rows }}×{{ result_data.filter_cols }}</div>
             </div>
             <div class="stat-card">
-                <div class="stat-label">Total Pixels</div>
-                <div class="stat-value">{{ result_data.num_pixels }}</div>
+                <div class="stat-label">Filter Weight</div>
+                <div class="stat-value">1/{{ result_data.num_pixels }}</div>
             </div>
         </div>
         
         <!-- Display Pixel Values (for random mode) -->
         {% if result_data.pixel_values %}
         <div class="pixel-values-display">
-            <strong><i class="fas fa-th"></i> Pixel Values:</strong>
-            <div class="pixel-grid-display" style="grid-template-columns: repeat({{ result_data.kernel_size }}, minmax(70px, 80px));">
+            <strong><i class="fas fa-th"></i> Pixel Values ({{ result_data.filter_rows }}×{{ result_data.filter_cols }} grid):</strong>
+            <div class="pixel-grid-display" style="grid-template-columns: repeat({{ result_data.filter_cols }}, minmax(70px, 80px));">
                 {% for value in result_data.pixel_values %}
                 <div class="pixel-cell">
                     {{ value }}
@@ -495,16 +561,16 @@
                 1️⃣ Sum of all pixels = <strong>{{ result_data.total }}</strong>
             </div>
             <div class="step">
-                2️⃣ Number of pixels (N) = <strong>{{ result_data.num_pixels }}</strong>
+                2️⃣ Number of pixels (N) = <strong>{{ result_data.num_pixels }}</strong> ({{ result_data.filter_rows }} × {{ result_data.filter_cols }})
             </div>
             <div class="step">
-                3️⃣ Fraction = 1/N = <strong>1/{{ result_data.num_pixels }}</strong> = <strong>{{ result_data.fraction|floatformat:6 }}</strong>
+                3️⃣ Filter weight = 1/N = <strong>1/{{ result_data.num_pixels }}</strong> = <strong>{{ result_data.fraction|floatformat:6 }}</strong>
             </div>
             <div class="step">
                 4️⃣ Formula: Output = (Sum of pixels) × (1/N)
             </div>
             <div class="step">
-                5️⃣ Calculation: <strong>{{ result_data.total }}</strong> × <strong>{{ result_data.fraction|floatformat:6 }}</strong>
+                5️⃣ Calculation: <strong>{{ result_data.total }}</strong> × <strong>{{ result_data.fraction|floatformat:6 }}</strong> = <strong>{{ result_data.result|floatformat:2 }}</strong>
             </div>
         </div>
         
@@ -540,7 +606,14 @@
 </div>
 
 <script>
-    let currentKernelSize = 0;
+    let currentFilterRows = 3;
+    let currentFilterCols = 3;
+    
+    function setFilterSize(rows, cols) {
+        document.getElementById('filter_rows').value = rows;
+        document.getElementById('filter_cols').value = cols;
+        generatePixelGrid();
+    }
     
     function toggleInputMethod() {
         const randomRadio = document.querySelector('input[name="input_method"][value="random"]');
@@ -565,41 +638,56 @@
     }
     
     function generatePixelGrid() {
-        const sizeInput = document.getElementById('kernel_size');
-        let size = parseInt(sizeInput.value);
+        const rowsInput = document.getElementById('filter_rows');
+        const colsInput = document.getElementById('filter_cols');
+        let rows = parseInt(rowsInput.value);
+        let cols = parseInt(colsInput.value);
         
-        // Validate size
-        if (isNaN(size) || size < 1 || size > 5) {
-            alert('⚠️ Please enter a kernel size between 1 and 5');
+        // Validate dimensions
+        if (isNaN(rows) || rows < 1 || rows > 5) {
+            alert('⚠️ Please enter filter rows between 1 and 5');
             return;
+        }
+        
+        if (isNaN(cols) || cols < 1 || cols > 7) {
+            alert('⚠️ Please enter filter columns between 1 and 7');
+            return;
+        }
+        
+        const totalPixels = rows * cols;
+        
+        // Warning for large grids
+        if (totalPixels > 35) {
+            if (!confirm(`⚠️ You're creating a ${rows}×${cols} filter with ${totalPixels} pixels. This might be hard to fill manually. Continue?`)) {
+                return;
+            }
         }
         
         const gridContainer = document.getElementById('pixelGrid');
         const inputMethod = document.querySelector('input[name="input_method"]:checked').value;
         
         if (inputMethod === 'manual') {
-            const numPixels = size * size;
-            const centerIndex = Math.floor(numPixels / 2);
+            const centerIndex = Math.floor(totalPixels / 2);
             
             gridContainer.innerHTML = `
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
                     <strong style="color: #1e293b;">
                         <i class="fas fa-edit me-2"></i>
-                        Enter Pixel Values (0-255)
+                        Enter Pixel Values for ${rows}×${cols} Filter (0-255)
                     </strong>
                     <span style="font-size: 0.8rem; color: #f59e0b;">
-                        <i class="fas fa-star"></i> All pixels have EQUAL weight in average filtering
+                        <i class="fas fa-star"></i> All pixels have EQUAL weight: 1/${totalPixels}
                     </span>
                 </div>
             `;
             
             const grid = document.createElement('div');
             grid.className = 'pixel-grid';
-            grid.style.gridTemplateColumns = `repeat(${size}, minmax(70px, 85px))`;
+            grid.style.gridTemplateColumns = `repeat(${cols}, minmax(70px, 85px))`;
             
-            for (let i = 0; i < numPixels; i++) {
-                const row = Math.floor(i / size) + 1;
-                const col = (i % size) + 1;
+            for (let i = 0; i < totalPixels; i++) {
+                const row = Math.floor(i / cols) + 1;
+                const col = (i % cols) + 1;
                 const input = document.createElement('input');
                 input.type = 'number';
                 input.name = `pixel_${i}`;
@@ -629,7 +717,8 @@
             note.style.background = '#e0e7ff';
             note.style.borderRadius = '0.5rem';
             note.style.fontSize = '0.85rem';
-            note.innerHTML = '<i class="fas fa-lightbulb me-1" style="color: #667eea;"></i> <strong>💡 How it works:</strong> The center pixel will be replaced by the <strong>average of ALL pixels</strong> in this grid — including itself!';
+            note.innerHTML = `<i class="fas fa-lightbulb me-1" style="color: #667eea;"></i> 
+                <strong>💡 How it works:</strong> The center pixel will be replaced by the <strong>average of ALL ${totalPixels} pixels</strong> (${rows}×${cols} grid) — each with weight 1/${totalPixels}!`;
             gridContainer.appendChild(note);
             
             document.getElementById('calculateBtn').style.display = 'block';
@@ -639,8 +728,15 @@
     // Event Listeners
     document.getElementById('generateGrid').addEventListener('click', generatePixelGrid);
     
-    // Allow Enter key to trigger grid generation
-    document.getElementById('kernel_size').addEventListener('keypress', function(e) {
+    // Allow Enter key to trigger grid generation in either dimension input
+    document.getElementById('filter_rows').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            generatePixelGrid();
+        }
+    });
+    
+    document.getElementById('filter_cols').addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
             e.preventDefault();
             generatePixelGrid();
@@ -650,10 +746,14 @@
     // Initialize on page load
     document.addEventListener('DOMContentLoaded', function() {
         toggleInputMethod();
-        // Set default kernel size value
-        const kernelInput = document.getElementById('kernel_size');
-        if (kernelInput && !kernelInput.value) {
-            kernelInput.value = 3;
+        // Set default filter size values
+        const rowsInput = document.getElementById('filter_rows');
+        const colsInput = document.getElementById('filter_cols');
+        if (rowsInput && !rowsInput.value) {
+            rowsInput.value = 3;
+        }
+        if (colsInput && !colsInput.value) {
+            colsInput.value = 3;
         }
     });
 </script>

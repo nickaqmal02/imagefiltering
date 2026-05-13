@@ -30,7 +30,6 @@ def calculationtype(request):
 # Keep only this one:
 import random
 import numpy as np  # Optional, for more control
-
 def average_filter_calculator(request):
     result_data = None
     
@@ -38,12 +37,14 @@ def average_filter_calculator(request):
         # Get the input method
         input_method = request.POST.get('input_method')  # 'manual' or 'random'
         
-        # Get kernel size
-        kernel_size = request.POST.get('kernel_size')
+        # Get filter dimensions (rows and columns)
+        filter_rows = request.POST.get('filter_rows')
+        filter_cols = request.POST.get('filter_cols')
         
-        if kernel_size:
-            kernel_size = int(kernel_size)
-            num_pixels = kernel_size * kernel_size
+        if filter_rows and filter_cols:
+            filter_rows = int(filter_rows)
+            filter_cols = int(filter_cols)
+            num_pixels = filter_rows * filter_cols
             
             # Collect pixel values based on input method
             pixel_values = []
@@ -87,7 +88,8 @@ def average_filter_calculator(request):
                 result = total * fraction
                 
                 result_data = {
-                    'kernel_size': kernel_size,
+                    'filter_rows': filter_rows,
+                    'filter_cols': filter_cols,
                     'num_pixels': num_pixels,
                     'fraction': fraction,
                     'pixel_values': pixel_values,  # Store for display
